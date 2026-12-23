@@ -21,3 +21,8 @@
 - Make alternatives comparable. Keep selection checkboxes in each recommendation and use bounded, keyboard-scrollable tables on narrow displays. Show points out of the actual weight, supporting evidence and unconfirmed requirements. Keep the disclosure accessible by keyboard.
 - Use local WebP renders for research listings and industry-specific covers. Keep images proportional. Use distinct research stages and commercial request statuses. Red text with a confirmation dialog identifies destructive decisions. Feedback should name the result and leave the record accessible.
 - Gallery captures are 1440px wide on desktop and 390px wide on mobile. Avoid overlays, stale alerts and debug controls. Show real comparison dialogs when the dialog is the subject.
+
+## First-time-use refresh
+- Preserve the teal workspace design tokens; the public homepage uses navy #0B213E, royal blue #1254AE, turquoise #59DCCA and white to align with the presentation branding.
+- Lead with the product proposition, two meaningful actions and a user-controlled engineering illustration. Role tabs reveal a relevant workflow and explicit demo sign-in. Actual public record counts are identified as demo data.
+- Use non-blocking account-specific onboarding, action links and an optional quick tour. Remember dismissal separately from collaboration data. Keep navigation keyboard-accessible and guide links permission-scoped.
