@@ -763,7 +763,7 @@ export function Author({ initial }: { initial?: Project }) {
       <Heading
         title={initial ? "Edit project" : "Create project"}
         kicker="Industry workspace"
-        sub="Save a draft at any time after naming your project."
+        sub="Start with a real problem. Use a template or guided questions if you are unsure of the technical requirements. Save a draft after naming your project."
       />
       {!initial && (
         <div className="tabs mb-5">
@@ -781,8 +781,9 @@ export function Author({ initial }: { initial?: Project }) {
       {mode === "Templates" ? (
         <Box title="Start with an engineering template">
           <p className="fine mt-3">
-            Choose an editable example, write your own with Manual, or answer
-            five questions with Guided.
+            Choose a ready-made example, write your own with Manual, or answer
+            five simple questions with Guided. If you are new to engineering
+            project briefs, Guided is a good place to start.
           </p>
           <div className="tile-grid mt-4">
             {templates.map((t, i) => (
@@ -876,10 +877,10 @@ export function Author({ initial }: { initial?: Project }) {
           }}
         >
           <div className="author-index">
-            <a href="#brief">01 · Brief</a>
-            <a href="#technical">02 · Requirements</a>
-            <a href="#terms">03 · Collaboration</a>
-            <span>04 · Preview</span>
+            <a href="#brief">1. Describe the problem</a>
+            <a href="#technical">2. Skills &amp; requirements</a>
+            <a href="#terms">3. Budget &amp; timeline</a>
+            <span>4. Review &amp; publish</span>
           </div>
           <div id="brief">
             <Box title="Engineering brief">
@@ -893,7 +894,12 @@ export function Author({ initial }: { initial?: Project }) {
                 {field("summary", "Plain-language description", true, "area")}
                 {field("problem", "Technical problem statement", true, "area")}
                 {field("objectives", "Engineering objectives", true, "area")}
-                {field("deliverables", "Expected deliverables", true, "area")}
+                {field(
+                  "deliverables",
+                  "Expected deliverables (what should the team produce?)",
+                  true,
+                  "area",
+                )}
               </div>
             </Box>
           </div>
