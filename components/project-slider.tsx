@@ -18,7 +18,7 @@ import { demoNotice, imageNames, member, projectPath } from "@/lib/data";
 import { Cover, Mark, Status } from "./common";
 import { Tags } from "./modal";
 
-const interval = 5000;
+const interval = 2500;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback: () => void) => {
   const query = window.matchMedia(motionQuery);
