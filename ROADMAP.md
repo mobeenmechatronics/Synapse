@@ -11,3 +11,8 @@
 The sample set includes three universities, six departments, eighteen faculty, thirty-six students, nine companies, fifteen projects including one private draft, twelve collaboration requests, four student interests, four assignments, nineteen manual experiences, six research listings and two commercialization inquiries.
 
 The founder demo ends at student assignment or an initial research discussion. Mandatory feasibility approval, role switching, grading, milestone tracking, payments, legal contracts and patent transactions remain outside the prototype. Recently viewed history was deferred. No external service or permanent deployment is required for local testing.
+
+## Usability refresh
+- Redesigned the public homepage with presentation-aligned navy/blue/turquoise styling, role-specific entry points and FAQ.
+- Added role-first demo sign-in, account-specific guidance and optional quick tours, clearer navigation and plain-language project form guidance.
+- Preserved existing data model, credentials, authorization checks and collaboration state transitions.
