@@ -55,3 +55,8 @@ Use fictional details. For speed, copy the example sentences before the talk. Ch
 - If an action is missing, check the account and department. Use the tracker for the next step. A brief or scope edit clears both confirmations and acknowledgements. Only Industry can award, and only the winning department can assign students.
 - If a save fails, enable site storage, close duplicate tabs and refresh. Filters can be cleared. On a narrow display use the menu at the top left. If the preview is unavailable, use your downloaded screenshots.
 - Demo identities and local permissions provide no production security. Use fictional information. Changes stay in this browser on this site. Cross-device use requires a backend. The matching weights are illustrative, drafting is rule-based and the NDA/IP acknowledgement has no legal effect. People, companies, capabilities and collaborations are illustrative. University names imply no endorsement.
+
+## First-time users
+- Choose Get started on the homepage, select Industry, Academia or Students and follow the relevant demo sign-in link. Confirm sign-in explicitly; it only fills demo credentials.
+- Your dashboard has quick action links and a dismissible guide. Help & guide explains every step and lets you restart the optional tour.
+- Existing assignments and collaboration records still use the same browser-local demo store.

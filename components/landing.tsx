@@ -25,6 +25,8 @@ import {
   ScanSearch,
   Blocks,
   FlaskConical,
+  CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
@@ -37,7 +39,7 @@ const links = [
   ["Projects", "/projects"],
   ["Industries", "/industries"],
   ["Departments", "/departments"],
-  ["Patents", "/patents"],
+  ["Research & patents", "/patents"],
 ];
 const workflows = [
   {
@@ -68,7 +70,7 @@ const workflows = [
   },
   {
     name: "Academia",
-    role: "academic",
+    role: "faculty",
     steps: [
       [
         Landmark,
@@ -130,12 +132,12 @@ function Header() {
     </a>
   ));
   return (
-    <header className="sitehead">
+    <header className="sitehead synapse-header">
       <div className="wrap flex h-full items-center justify-between">
         <Brand />
-        <nav className="hidden lg:flex gap-10">{navigation}</nav>
+        <nav className="hidden lg:flex gap-6">{navigation}</nav>
         <div className="flex gap-3 items-center">
-          <Button asChild className="demo-link">
+          <Button asChild className="demo-link synapse-primary">
             <Link href={account ? "/dashboard" : "/login"}>
               {account ? "Dashboard" : "Sign in"} <ArrowUpRight />
             </Link>
@@ -165,10 +167,12 @@ function Drawing({
   inspect: Inspect;
 }) {
   const [slide, set] = useState(0);
-  const item = projects[slide];
+  const index = slide % Math.max(projects.length, 1);
+  const item = projects[index];
+  if (!item) return null;
   return (
     <figure
-      className="drawing"
+      className="drawing synapse-drawing"
       aria-label="Featured engineering projects"
       aria-roledescription="carousel"
     >
@@ -184,9 +188,9 @@ function Drawing({
           width={1536}
           height={1024}
           unoptimized
-          priority={slide === 0}
+          priority={index === 0}
         />
-        {slide === 0 && (
+        {item.image === "gearbox" && (
           <svg className="leaders" viewBox="0 0 600 400" aria-hidden="true">
             <path
               d="M-38 381L645 6M20 400L648 54"
@@ -228,7 +232,7 @@ function Drawing({
           aria-live="polite"
           onClick={() => inspect(item)}
         >
-          <span>Fig. 0{slide + 1}</span>
+          <span>Example {index + 1}</span>
           <i />
           {item.figure}
           <ArrowUpRight size={15} />
@@ -237,13 +241,65 @@ function Drawing({
     </figure>
   );
 }
+const audiences = [
+  {
+    title: "Solve an industrial problem",
+    description:
+      "Find engineering departments with the right skills, equipment and faculty to work on your challenge.",
+    action: "Try as an industry representative",
+    role: "industry",
+    icon: Factory,
+    points: [
+      "Post a project in plain language",
+      "Compare relevant departments",
+      "Award a project to a supervised team",
+    ],
+  },
+  {
+    title: "Bring industry into your department",
+    description:
+      "Find practical engineering challenges for final year projects and showcase your department’s expertise.",
+    action: "Try as a faculty member",
+    role: "faculty",
+    icon: Landmark,
+    points: [
+      "Discover industry-sponsored projects",
+      "Manage department collaboration requests",
+      "Assign a supervisor and students",
+    ],
+  },
+  {
+    title: "Build experience beyond the classroom",
+    description:
+      "Explore engineering challenges and show your faculty which projects match your interests.",
+    action: "Try as a student",
+    role: "student",
+    icon: GraduationCap,
+    points: [
+      "Build a technical portfolio",
+      "Send project interest to your faculty",
+      "See your assigned project and team",
+    ],
+  },
+] as const;
 function Process() {
   const [which, set] = useState(0);
+  const { account } = useDemo();
+  const a = audiences[which];
+  const Icon = a.icon;
   return (
-    <section id="how-it-works" className="block-section process">
+    <section
+      id="how-it-works"
+      className="block-section process synapse-process"
+    >
       <div className="wrap">
         <div className="sectionhead">
-          <h2>How it works</h2>
+          <div>
+            <h2>One platform. Three perspectives.</h2>
+            <p className="fine mt-3">
+              Choose your role to see exactly how SYNAPSE works for you.
+            </p>
+          </div>
           <div role="group" aria-label="Show workflow for" className="tabs">
             {workflows.map(({ name }, i) => (
               <button
@@ -256,13 +312,38 @@ function Process() {
             ))}
           </div>
         </div>
+        <div className="audience-panel" id="get-started">
+          <div>
+            <div className="audience-icon">
+              <Icon size={32} />
+            </div>
+            <h3>{a.title}</h3>
+            <p>{a.description}</p>
+            <Button asChild className="synapse-primary">
+              <Link href={account ? "/dashboard" : "/login?role=" + a.role}>
+                {account ? "Open your dashboard" : a.action} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <ul>
+            {a.points.map((point) => (
+              <li key={point}>
+                <CheckCircle2 size={21} />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <h3 className="workflow-title">
+          How it works for {workflows[which].name.toLowerCase()}
+        </h3>
         <div className="steps" aria-live="polite" key={which}>
           {workflows[which].steps.map(([Icon, title, desc], i) => (
             <article key={title}>
               <div className="step-icon">
                 <Icon size={26} />
               </div>
-              <small>0{i + 1}</small>
+              <small>Step {i + 1}</small>
               <h3>{title}</h3>
               <p>{desc}</p>
             </article>
@@ -304,7 +385,11 @@ function Showcase({
                     <ArrowUpRight size={17} />
                   </div>
                   <h3>{p.title}</h3>
+                  <p className="featured-summary">{p.summary}</p>
                   <Tags tags={p.tags} />
+                  <span className="feature-cta">
+                    View project <ArrowRight size={16} />
+                  </span>
                 </div>
               </button>
             ))}
@@ -352,97 +437,107 @@ function Showcase({
 }
 export default function Landing({ projects, departments }: ViewProps) {
   const router = useRouter();
-  const { d } = useDemo();
+  const { d, account } = useDemo();
   const inspect = (e: Entry) =>
     router.push((projects.includes(e) ? "/projects/" : "/departments/") + e.id);
   return (
     <>
       <Header />
       <main id="main">
-        <section className="hero">
+        <section className="hero synapse-hero">
           <div className="wrap hero-inner">
             <div className="copy">
               <div className="eyebrow">
-                Pakistan’s engineering network · Demo
+                Engineering collaboration in Pakistan
               </div>
               <h1>
-                Industry challenges.
-                <br />
-                <em>University expertise.</em>
+                Connecting academia
+                <br className="hero-break" /> with <em>industry.</em>
               </h1>
               <p>
-                Turn a factory problem into a final year project. Find a
-                university lab in Pakistan, agree on a brief and work with a
-                faculty-led student team.
+                Real industrial challenges. University engineering expertise.
+                Faculty-supervised student teams. Turn ideas into real-world
+                solutions, together.
               </p>
               <div className="actions">
-                <Button asChild size="lg">
-                  <Link href="/projects">
-                    <Factory />
-                    Explore projects
-                    <ArrowRight />
-                  </Link>
+                <Button asChild size="lg" className="hero-primary">
+                  <a href="#how-it-works">
+                    Get started <ArrowRight />
+                  </a>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/departments">
-                    <Landmark />
-                    Find departments
-                    <ArrowRight />
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="hero-secondary"
+                >
+                  <Link href="/projects">
+                    Explore projects <ArrowUpRight />
                   </Link>
                 </Button>
               </div>
+              <Link
+                className="hero-demo"
+                href={account ? "/dashboard" : "/login"}
+              >
+                {account
+                  ? "Return to your dashboard"
+                  : "Already know your role? Try the interactive demo"}{" "}
+                <ArrowRight size={15} />
+              </Link>
             </div>
-            <Drawing projects={projects} inspect={inspect} />
+            <div className="hero-visual">
+              <div className="hero-photo-label">
+                <Network size={18} /> From industrial challenge to engineering
+                solution
+              </div>
+              <Drawing projects={projects} inspect={inspect} />
+              <div className="hero-connection">
+                <span>
+                  <Factory size={20} /> Industry
+                </span>
+                <ArrowRight size={15} />
+                <span>
+                  <Landmark size={20} /> Department
+                </span>
+                <ArrowRight size={15} />
+                <span>
+                  <GraduationCap size={21} /> Student team
+                </span>
+              </div>
+            </div>
           </div>
         </section>
-        <section className="bridge">
-          <div className="wrap">
-            <h2>Why work together?</h2>
-            <p>
-              Small manufacturers often lack an in-house R&amp;D team.
-              Engineering students need access to equipment, samples and real
-              design constraints. SYNAPSE brings both sides to the same project
-              brief.
-            </p>
+        <section
+          className="hero-stats"
+          aria-label="Example opportunities in this prototype"
+        >
+          <div className="wrap hero-stat-inner">
+            <span className="stat-caption">Explore the demo ecosystem</span>
+            <Link href="/projects">
+              <strong>
+                {d.projects.filter((p) => p.status !== "Draft").length}
+              </strong>
+              <span>Published projects</span>
+              <ArrowUpRight size={16} />
+            </Link>
+            <Link href="/departments">
+              <strong>
+                {d.profiles.filter((p) => p.kind === "departments").length}
+              </strong>
+              <span>Engineering departments</span>
+              <ArrowUpRight size={16} />
+            </Link>
+            <Link href="/industries">
+              <strong>
+                {d.profiles.filter((p) => p.kind === "industries").length}
+              </strong>
+              <span>Companies</span>
+              <ArrowUpRight size={16} />
+            </Link>
           </div>
         </section>
         <Process />
-        <section className="benefits">
-          <div className="wrap">
-            <h2>What each partner gains</h2>
-            <div className="cards">
-              {(
-                [
-                  [
-                    Factory,
-                    "Industry",
-                    "Explore a design problem with a university lab before committing a limited R&D budget to production.",
-                  ],
-                  [
-                    Landmark,
-                    "Academic departments",
-                    "Bring manufacturing challenges into final year projects and build lasting relationships with local firms.",
-                  ],
-                  [
-                    GraduationCap,
-                    "Students",
-                    "Apply your coursework to a real design brief and build a portfolio under faculty supervision.",
-                  ],
-                ] as const
-              ).map(([Icon, title, desc], i) => (
-                <article key={i}>
-                  <Icon size={28} />
-                  <h3>{title}</h3>
-                  <p>{desc}</p>
-                  <Link href="/login" className="textlink">
-                    Sign in as {["industry", "faculty", "a student"][i]}
-                    <ArrowRight />
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
         <Showcase
           projects={projects}
           departments={departments}
@@ -509,8 +604,71 @@ export default function Landing({ projects, departments }: ViewProps) {
             </div>
           </div>
         </section>
+        <section className="block-section synapse-faq">
+          <div className="wrap faq-layout">
+            <div>
+              <h2>Questions before you start?</h2>
+              <p className="fine mt-4">
+                Learn how collaboration works, or follow our step-by-step guide.
+              </p>
+              <Link className="textlink mt-6" href="/guide">
+                Read the demo guide <ArrowRight />
+              </Link>
+            </div>
+            <div>
+              {[
+                [
+                  "Who is SYNAPSE for?",
+                  "Manufacturing companies, engineering departments and faculty, and university students interested in supervised industrial projects.",
+                ],
+                [
+                  "Do I need engineering expertise to post a project?",
+                  "No. Industry representatives can describe a problem in plain language, use an engineering template or answer five guided questions to create a draft.",
+                ],
+                [
+                  "Can students apply directly to a company?",
+                  "Students send an expression of interest to a faculty member in their own department. The department represents them in industry discussions.",
+                ],
+                [
+                  "How are departments matched?",
+                  "Recommendations consider skills, previous experience, laboratory facilities, timing and location. Companies choose which departments to contact.",
+                ],
+                [
+                  "What happens after a project is awarded?",
+                  "The department selects a faculty supervisor and student team. This prototype demonstrates the workflow up to team assignment.",
+                ],
+                [
+                  "Is this a live commercial platform?",
+                  "This is a working demonstration using fictional records and browser-local data. It does not yet support cross-device collaboration or production authentication.",
+                ],
+              ].map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <ChevronDown size={19} />
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="synapse-closing">
+          <div className="wrap">
+            <h2>
+              Great engineering begins
+              <br /> with collaboration.
+            </h2>
+            <p>Connect. Collaborate. Create.</p>
+            <Button asChild size="lg" className="hero-primary">
+              <a href="#how-it-works">
+                Get started <ArrowRight />
+              </a>
+            </Button>
+          </div>
+        </section>
       </main>
-      <footer>
+      <footer className="synapse-footer">
         <div className="wrap">
           <div className="flex items-center gap-8 justify-between flex-wrap">
             <Brand />
@@ -520,6 +678,7 @@ export default function Landing({ projects, departments }: ViewProps) {
                   {name}
                 </a>
               ))}
+              <Link href="/guide">Help &amp; guide</Link>
               <Link href="/login">Sign in ↗</Link>
             </nav>
           </div>

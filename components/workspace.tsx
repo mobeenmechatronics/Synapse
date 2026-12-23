@@ -31,6 +31,7 @@ import {
   LogOut,
   UserRound,
   Building2,
+  CircleHelp,
 } from "lucide-react";
 import {
   type Account,
@@ -70,7 +71,9 @@ import { Requests, Collaboration, Interests, Teams } from "./collaboration";
 
 import { Saved, Commercial } from "./opportunities";
 import { Row } from "./common";
+import { HelpCenter } from "./get-started";
 const pages = {
+  help: ["Help & guide", CircleHelp],
   saved: ["Saved opportunities", Bookmark],
   commercial: ["Commercial interest", MessagesSquare],
   dashboard: ["Dashboard", LayoutDashboard],
@@ -97,6 +100,7 @@ const explore: Page[] = [
   "departments",
   "faculty",
   "patents",
+  "help",
 ];
 const nav: Record<Account["role"], Page[]> = {
   industry: [
@@ -138,20 +142,61 @@ function url(d: DB, k: Page) {
 }
 function Login() {
   const { d, save } = useDemo();
-  const [email, E] = useState(""),
-    [pass, P] = useState(""),
+  const role = new URLSearchParams(window.location.search).get("role");
+  const initialAccount = d.accounts.find((a) => a.role === role);
+  const [email, E] = useState(initialAccount?.email || ""),
+    [pass, P] = useState(initialAccount ? password : ""),
     [show, S] = useState(false),
     [error, err] = useState("");
   return (
-    <main id="main" className="auth">
+    <main id="main" className="auth synapse-auth">
       <div>
         <Brand />
         <h1>Sign in to SYNAPSE</h1>
         <p className="fine">
-          Choose a demo account below or enter its credentials.
+          Choose who you want to be in the demo, then sign in. No registration
+          is needed.
         </p>
+        <div className="kicker auth-role-heading">
+          1. Choose your demo account
+        </div>
+        <div className="access">
+          {d.accounts.map((a) => (
+            <button
+              key={a.id}
+              aria-pressed={email === a.email}
+              onClick={() => {
+                E(a.email);
+                P(password);
+                err("");
+              }}
+            >
+              {a.person ? (
+                <Mark x={member(d, a.person)} />
+              ) : (
+                <span className="mark">BR</span>
+              )}
+              <span>
+                {loginRoles[a.role]}
+                <small>
+                  {a.person ? personName(d, member(d, a.person)) : "Bilal Raza"}
+                </small>
+                <small className="role-task">
+                  {
+                    {
+                      industry: "Post projects & find departments",
+                      faculty: "Review requests & assign teams",
+                      student: "Discover projects & build your portfolio",
+                      admin: "Inspect demo records",
+                    }[a.role]
+                  }
+                </small>
+              </span>
+            </button>
+          ))}
+        </div>
         <form
-          className="stack"
+          className="stack auth-signin-form"
           onSubmit={(e) => {
             e.preventDefault();
             const route =
@@ -163,6 +208,7 @@ function Login() {
               err("Check your email and password.");
           }}
         >
+          <div className="kicker">2. Sign into your chosen account</div>
           <label className="control">
             Email address
             <input
@@ -204,31 +250,6 @@ function Login() {
             Sign in <ArrowRight />
           </Button>
         </form>
-        <div className="kicker">Demo access</div>
-        <div className="access">
-          {d.accounts.map((a) => (
-            <button
-              key={a.id}
-              onClick={() => {
-                E(a.email);
-                P(password);
-                err("");
-              }}
-            >
-              {a.person ? (
-                <Mark x={member(d, a.person)} />
-              ) : (
-                <span className="mark">BR</span>
-              )}
-              <span>
-                {loginRoles[a.role]}
-                <small>
-                  {a.person ? personName(d, member(d, a.person)) : "Bilal Raza"}
-                </small>
-              </span>
-            </button>
-          ))}
-        </div>
         <p className="fine">
           Demo only. Accounts and data live in this browser. Please use
           fictional information.
@@ -254,7 +275,19 @@ function Navigation({
   ).length;
   const list = (keys: Page[]) =>
     keys.map((k) => {
-      const [label, Icon] = pages[k],
+      const [baseLabel, Icon] = pages[k],
+        label =
+          k === "requests"
+            ? "Collaboration requests"
+            : k === "interests" && account?.role === "student"
+              ? "My requests"
+              : k === "assignments"
+                ? "Project teams"
+                : k === "create"
+                  ? "Post a project"
+                  : k === "patents"
+                    ? "Research & patents"
+                    : baseLabel,
         href = url(d, k);
       return (
         <Link
@@ -440,6 +473,7 @@ function Content({ page, id, mode }: { page: Page; id: string; mode: string }) {
         !(page === "saved" && me)))
   )
     return <Unavailable />;
+  if (page === "help") return <HelpCenter />;
   if (page === "commercial") return <Commercial id={id} />;
   if (page === "saved") return <Saved />;
   if (page === "dashboard") return <Dashboard />;

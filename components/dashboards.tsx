@@ -41,6 +41,7 @@ import { Tags } from "./modal";
 
 import { commercialInbox, timestamp, requestPath, projectBy } from "@/lib/data";
 import { InquiryRow } from "./opportunities";
+import { GettingStarted } from "./get-started";
 export function Directory({ kind }: { kind: string }) {
   const { d, account, me } = useDemo();
   const [q, Q] = useState(""),
@@ -400,6 +401,7 @@ export function Dashboard() {
           </Go>
         )}
       </Heading>
+      <GettingStarted />
       <div className="next-action">
         <div>
           <div className="kicker">
