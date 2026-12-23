@@ -32,7 +32,7 @@ import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { Modal, Tags } from "./modal";
 import { Mark } from "./common";
-import { ProjectVideos } from "./project-videos";
+import { ProjectSlider } from "./project-slider";
 import { type Entry, demoNotice, uni } from "@/lib/data";
 
 const links = [
@@ -355,49 +355,11 @@ function Process() {
   );
 }
 function Showcase({
-  projects,
   departments,
   inspect,
-}: ViewProps & { inspect: Inspect }) {
+}: Pick<ViewProps, "departments"> & { inspect: Inspect }) {
   return (
     <>
-      <section className="block-section" id="projects">
-        <div className="wrap">
-          <div className="sectionhead">
-            <h2>Featured industrial projects</h2>
-            <Link href="/projects" className="textlink">
-              All projects <ArrowRight />
-            </Link>
-          </div>
-          <div className="cards">
-            {projects.map((p) => (
-              <button className="feature" key={p.id} onClick={() => inspect(p)}>
-                <div className="featured-img">
-                  <Image
-                    src={"/" + p.image + ".webp"}
-                    width={300}
-                    height={200}
-                    alt=""
-                  />
-                </div>
-                <div className="p-6">
-                  <div className="fine flex justify-between gap-2">
-                    {p.org}
-                    <ArrowUpRight size={17} />
-                  </div>
-                  <h3>{p.title}</h3>
-                  <p className="featured-summary">{p.summary}</p>
-                  <Tags tags={p.tags} />
-                  <span className="feature-cta">
-                    View project <ArrowRight size={16} />
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-          <p className="fine mt-5">{demoNotice}</p>
-        </div>
-      </section>
       <section id="departments" className="block-section bg-white">
         <div className="wrap">
           <div className="sectionhead">
@@ -538,13 +500,9 @@ export default function Landing({ projects, departments }: ViewProps) {
             </Link>
           </div>
         </section>
+        <ProjectSlider />
         <Process />
-        <ProjectVideos />
-        <Showcase
-          projects={projects}
-          departments={departments}
-          inspect={inspect}
-        />
+        <Showcase departments={departments} inspect={inspect} />
         <section className="block-section faculty-strip">
           <div className="wrap">
             <div className="sectionhead">
