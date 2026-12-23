@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
   Bookmark,
@@ -142,12 +142,16 @@ function url(d: DB, k: Page) {
 }
 function Login() {
   const { d, save } = useDemo();
-  const role = new URLSearchParams(window.location.search).get("role");
+  const role = useSearchParams().get("role");
   const initialAccount = d.accounts.find((a) => a.role === role);
-  const [email, E] = useState(initialAccount?.email || ""),
-    [pass, P] = useState(initialAccount ? password : ""),
+  const [emailOverride, E] = useState<string | null>(null),
+    [passwordOverride, P] = useState<string | null>(null),
     [show, S] = useState(false),
     [error, err] = useState("");
+  // The role only fills the public demo credentials. The person must still
+  // sign in through the existing login action.
+  const email = emailOverride ?? initialAccount?.email ?? "";
+  const pass = passwordOverride ?? (initialAccount ? password : "");
   return (
     <main id="main" className="auth synapse-auth">
       <div>
