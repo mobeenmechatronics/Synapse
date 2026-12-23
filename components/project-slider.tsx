@@ -28,7 +28,9 @@ const subscribeMotion = (callback: () => void) => {
 
 export function ProjectSlider() {
   const { d } = useDemo();
-  const projects = d.projects.filter((p) => p.status !== "Draft");
+  const projects = ["drive", "motor", "robot"].flatMap((id) =>
+    d.projects.filter((p) => p.id === id && p.status !== "Draft"),
+  );
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState<boolean | undefined>(undefined);
   const [focused, setFocused] = useState(false);
