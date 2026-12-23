@@ -41,6 +41,7 @@ import {
   member,
   visible,
   canView,
+  canManage,
   own,
   urlFor,
   personName,
@@ -434,6 +435,18 @@ function Identity() {
             )}
             {me && (
               <Menu.Item asChild>
+                <Link href={urlFor(me) + "/edit"}>Edit my profile</Link>
+              </Menu.Item>
+            )}
+            {me?.kind === "faculty" && (
+              <Menu.Item asChild>
+                <Link href={"/departments/" + me.department + "/edit"}>
+                  Edit my department
+                </Link>
+              </Menu.Item>
+            )}
+            {me && (
+              <Menu.Item asChild>
                 <Link href="/saved">Saved opportunities</Link>
               </Menu.Item>
             )}
@@ -467,7 +480,11 @@ function Content({ page, id, mode }: { page: Page; id: string; mode: string }) {
     id
   ) {
     const x = d.profiles.find((v) => v.id === id && v.kind === page);
-    return x && visible(d, x) ? <ProfileView x={x} /> : <Unavailable />;
+    return x && visible(d, x) && (mode !== "edit" || canManage(d, x.id)) ? (
+      <ProfileView x={x} startEdit={mode === "edit"} />
+    ) : (
+      <Unavailable />
+    );
   }
   if (
     !explore.includes(page) &&

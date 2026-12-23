@@ -140,7 +140,7 @@ export function Directory({ kind }: { kind: string }) {
         <div className="tile-grid">
           {results.map((x) => (
             <Link href={urlFor(x)} key={x.id} className="org-card">
-              <Cover n={x.cover} />
+              <Cover n={x.cover} image={x.fields.coverImage} />
               <div>
                 <Mark x={x} />
                 <h2>{x.name}</h2>
@@ -389,17 +389,16 @@ export function Dashboard() {
         }
         sub={me.fields.sector || me.fields.designation || me.fields.headline}
       >
-        {industry ? (
-          <Go href="/create">
-            <Plus />
-            Create project
+        <div className="tools">
+          <Go href={urlFor(me) + "/edit"} outline={industry}>
+            <Pencil /> Edit my profile
           </Go>
-        ) : (
-          <Go href={urlFor(me)}>
-            <Pencil />
-            My profile
-          </Go>
-        )}
+          {industry && (
+            <Go href="/create">
+              <Plus /> Create project
+            </Go>
+          )}
+        </div>
       </Heading>
       <GettingStarted />
       <div className="next-action">
@@ -545,8 +544,12 @@ export function Dashboard() {
             <Tags tags={org.skills.slice(0, 4)} />
             <div className="tools mt-4">
               <More href={urlFor(org)}>
-                {faculty ? "Manage department" : "View and edit profile"}
+                {faculty ? "View department" : "View profile"}
               </More>
+              <Go href={urlFor(org) + "/edit"} outline>
+                <Pencil size={16} />{" "}
+                {faculty ? "Edit department" : "Edit profile"}
+              </Go>
             </div>
             {faculty && (
               <Row

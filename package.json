@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "smoke": "node tests/smoke.mjs",
-    "test": "tsx --test tests/state.test.ts",
+    "test": "tsx --test tests/*.test.ts",
     "journeys": "node tests/journeys.mjs",
     "extras": "node tests/extras.mjs",
     "refinement": "node tests/refinement.mjs",

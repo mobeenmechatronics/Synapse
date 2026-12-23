@@ -26,3 +26,4 @@
 - Preserve the teal workspace design tokens; the public homepage uses navy #0B213E, royal blue #1254AE, turquoise #59DCCA and white to align with the presentation branding.
 - Lead with the product proposition, two meaningful actions and a user-controlled engineering illustration. Role tabs reveal a relevant workflow and explicit demo sign-in. Actual public record counts are identified as demo data.
 - Use non-blocking account-specific onboarding, action links and an optional quick tour. Remember dismissal separately from collaboration data. Keep navigation keyboard-accessible and guide links permission-scoped.
+- Show profile editing actions on the dashboard and in the account menu; preview photos/logos and covers before saving. The homepage project-video carousel uses a navy two-column media panel, native controls, keyboard-operable previous/next and selection thumbnails; no autoplay.

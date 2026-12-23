@@ -1,3 +1,4 @@
+import { validProfileImage } from "./profile-media";
 import {
   type DB,
   type Inquiry,
@@ -98,22 +99,25 @@ export const saveProfile =
       profile.labs.every((l) => l.name.trim() && l.description.trim()),
       "Every lab needs a name and description.",
     );
-    for (const key of ["website", "github", "linkedin"])
+    for (const key of ["website", "github", "linkedin", "scholar"])
       if (profile.fields[key])
         check(
           safeLink(profile.fields[key]),
           "Enter links beginning with https:// or http://.",
         );
+    check(
+      ["avatar", "coverImage"].every((key) =>
+        validProfileImage(profile.fields[key] || ""),
+      ),
+      "Choose a supported, resized profile image.",
+    );
     Object.assign(prev, profile);
   };
 export const portfolio =
   (item: Experience | Patent, remove = false): Change =>
   (d) => {
     const owner = member(d, item.owner);
-    check(
-      canManage(d, item.owner) &&
-        ["departments", "students"].includes(owner.kind),
-    );
+    check(canManage(d, item.owner));
     if ("team" in item) {
       check(
         owner.kind === "departments" &&

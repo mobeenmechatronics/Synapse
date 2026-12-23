@@ -1,4 +1,5 @@
 "use client";
+import { validProfileImage } from "@/lib/profile-media";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
@@ -126,6 +127,14 @@ export function initials(x: Profile) {
 }
 export function Mark({ x }: { x: Profile }) {
   const pos = x.photo;
+  if (x.fields.avatar && validProfileImage(x.fields.avatar))
+    return (
+      <span
+        aria-hidden
+        className={"mark custom-profile-avatar " + x.kind}
+        style={{ backgroundImage: `url("${x.fields.avatar}")` }}
+      />
+    );
   const color = [
     "#215b60",
     "#394e7a",
@@ -170,7 +179,14 @@ export function Mark({ x }: { x: Profile }) {
     </span>
   );
 }
-export function Cover({ n }: { n: number }) {
+export function Cover({ n, image }: { n: number; image?: string }) {
+  if (image && validProfileImage(image))
+    return (
+      <div
+        className="cover custom-profile-cover"
+        style={{ backgroundImage: `url("${image}")` }}
+      />
+    );
   return (
     <div className="cover">
       <div
