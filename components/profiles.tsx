@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MapPin, Pencil, Plus } from "lucide-react";
 import {
@@ -19,6 +20,7 @@ import {
   unique,
   split,
   when,
+  urlFor,
 } from "@/lib/data";
 import { domains } from "@/lib/engineering";
 import { portfolio, saveProfile } from "@/lib/actions";
@@ -114,8 +116,182 @@ const labels: Record<string, string> = {
   degree: "Degree program",
   year: "Academic year",
   graduation: "Graduation year",
+  phone: "Public business phone",
+  address: "Office / facility address",
+  office: "Office / laboratory",
+  scholar: "Research publications URL",
+  collaboration: "Collaboration interests",
+  interests: "Project interests",
+  tools: "Software and engineering tools",
 };
-const links = ["github", "linkedin", "website"];
+const links = ["github", "linkedin", "website", "scholar"];
+const fieldsByKind: Record<Profile["kind"], string[]> = {
+  industries: [
+    "representative",
+    "designation",
+    "sector",
+    "size",
+    "products",
+    "operations",
+    "research",
+    "collaboration",
+    "contact",
+    "phone",
+    "address",
+    "website",
+    "linkedin",
+  ],
+  departments: [
+    "programs",
+    "research",
+    "collaboration",
+    "teams",
+    "cycle",
+    "start",
+    "duration",
+    "contact",
+    "phone",
+    "address",
+    "website",
+    "linkedin",
+  ],
+  faculty: [
+    "designation",
+    "education",
+    "specialization",
+    "research",
+    "achievements",
+    "availability",
+    "office",
+    "contact",
+    "collaboration",
+    "website",
+    "linkedin",
+    "scholar",
+    "github",
+  ],
+  students: [
+    "headline",
+    "degree",
+    "year",
+    "graduation",
+    "availability",
+    "education",
+    "specialization",
+    "research",
+    "career",
+    "interests",
+    "languages",
+    "hardware",
+    "tools",
+    "certifications",
+    "achievements",
+    "website",
+    "linkedin",
+    "github",
+  ],
+};
+const mediaKeys = ["avatar", "coverImage"];
+function ProfileImages({
+  v,
+  set,
+}: {
+  v: Profile;
+  set: (key: string, value: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function upload(file: File | undefined, key: string) {
+    if (!file) return;
+    setError("");
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 8 * 1024 * 1024
+    ) {
+      setError("Choose a JPG, PNG or WebP image under 8 MB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const image = await createImageBitmap(file);
+      const limit = key === "avatar" ? 480 : 1200;
+      const scale = Math.min(1, limit / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw Error("Unable to prepare image");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      image.close();
+      const data = canvas.toDataURL("image/webp", 0.68);
+      if (data.length > 200000 || !data.startsWith("data:image/webp;base64,"))
+        throw Error("Image is too detailed");
+      set(key, data);
+    } catch {
+      setError(
+        "This image could not be prepared. Try a smaller JPG, PNG or WebP.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Box title="Profile photo & cover">
+      <div className="profile-media-preview">
+        <Cover n={v.cover} image={v.fields.coverImage} />
+        <Mark x={v} />
+      </div>
+      <p className="fine mt-3">
+        Use fictional or authorized images only. Images are resized and saved in
+        this browser with your demo profile.
+      </p>
+      <div className="form-grid mt-4">
+        {mediaKeys.map((key) => (
+          <div className="control" key={key}>
+            <label className="control">
+              {key === "avatar"
+                ? plural.includes(v.kind)
+                  ? "Organization logo"
+                  : "Profile photo"
+                : "Cover photo"}
+              <input
+                className="field"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  void upload(file, key);
+                }}
+              />
+            </label>
+            {v.fields[key] && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => set(key, "")}
+              >
+                Restore original
+              </Button>
+            )}
+          </div>
+        ))}
+      </div>
+      {busy && (
+        <p className="fine" role="status">
+          Preparing image…
+        </p>
+      )}
+      {error && (
+        <p className="fine" role="alert">
+          {error}
+        </p>
+      )}
+    </Box>
+  );
+}
 const plural = ["departments", "industries"];
 function Edit({ x, cancel }: { x: Profile; cancel: () => void }) {
   const { d, save, flash } = useDemo();
@@ -146,6 +322,12 @@ function Edit({ x, cancel }: { x: Profile; cancel: () => void }) {
   }, [dirty]);
   const patch = (u: Partial<Profile>) => V((s) => ({ ...s, ...u }));
   const dept = x.kind === "departments";
+  const setField = (key: string, value: string) =>
+    V((s) => ({ ...s, fields: { ...s.fields, [key]: value } }));
+  const keys = unique([
+    ...fieldsByKind[x.kind],
+    ...Object.keys(v.fields),
+  ]).filter((k) => !mediaKeys.includes(k));
   return (
     <form
       className="stack"
@@ -165,6 +347,15 @@ function Edit({ x, cancel }: { x: Profile; cancel: () => void }) {
           Cancel
         </Button>
       </Heading>
+      <div className="profile-edit-tip">
+        <Pencil size={20} />
+        <span>
+          <strong>Make your profile yours.</strong> Changes update your
+          directory listing and profile. Linked accounts, department membership
+          and SYNAPSE project history are managed automatically.
+        </span>
+      </div>
+      <ProfileImages v={v} set={setField} />
       <Box title="Profile information">
         <div className="form-grid">
           <Field
@@ -192,12 +383,12 @@ function Edit({ x, cancel }: { x: Profile; cancel: () => void }) {
             v={v.about}
             set={(about) => patch({ about })}
           />
-          {Object.keys(v.fields).map((k) => (
+          {keys.map((k) => (
             <Field
               key={k}
-              label={labels[k]}
-              v={v.fields[k]}
-              set={(value) => patch({ fields: { ...v.fields, [k]: value } })}
+              label={labels[k] || k}
+              v={v.fields[k] || ""}
+              set={(value) => setField(k, value)}
               options={
                 k === "availability" ? ["Available", "At capacity"] : undefined
               }
@@ -216,7 +407,14 @@ function Edit({ x, cancel }: { x: Profile; cancel: () => void }) {
                   ? "url"
                   : ["duration", "teams", "graduation"].includes(k)
                     ? "number"
-                    : ["operations", "achievements", "research"].includes(k)
+                    : [
+                          "operations",
+                          "achievements",
+                          "research",
+                          "products",
+                          "collaboration",
+                          "interests",
+                        ].includes(k)
                       ? "area"
                       : "text"
               }
@@ -439,8 +637,7 @@ function RecordEditor({
 }
 function Records({ x, patents = false }: { x: Profile; patents?: boolean }) {
   const { d, save } = useDemo(),
-    editable =
-      canManage(d, x.id) && ["students", "departments"].includes(x.kind);
+    editable = canManage(d, x.id) && (!patents || x.kind === "departments");
   const [editing, set] = useState<Experience | Patent>();
   const items = patents
     ? d.patents.filter((e) => e.owner === x.id)
@@ -452,7 +649,7 @@ function Records({ x, patents = false }: { x: Profile; patents?: boolean }) {
         patents
           ? "Research & patents"
           : x.kind === "faculty"
-            ? "Supervised FYPs"
+            ? "Experience & supervised FYPs"
             : "Experience portfolio"
       }
       action={
@@ -512,7 +709,7 @@ function Records({ x, patents = false }: { x: Profile; patents?: boolean }) {
             ) : (
               <>
                 <small>
-                  {x.kind === "students"
+                  {e.owner === x.id && x.kind !== "departments"
                     ? "Self-reported"
                     : "Department record"}{" "}
                   · {e.start} – {e.end || "Present"}
@@ -526,7 +723,7 @@ function Records({ x, patents = false }: { x: Profile; patents?: boolean }) {
                 <External href={e.link}>Portfolio</External>
               </>
             )}
-            {editable && (
+            {editable && e.owner === x.id && (
               <div className="tools mt-3">
                 <Button variant="outline" onClick={() => set(e)}>
                   Edit
@@ -590,12 +787,15 @@ function Connected({
 export function ProfileView({
   x,
   start = "Overview",
+  startEdit = false,
 }: {
   x: Profile;
   start?: string;
+  startEdit?: boolean;
 }) {
   const { d } = useDemo();
-  const [editing, E] = useState(false),
+  const router = useRouter();
+  const [editing, E] = useState(startEdit),
     [tab, T] = useState(start);
   const dept = x.kind === "departments",
     industry = x.kind === "industries",
@@ -609,7 +809,16 @@ export function ProfileView({
     (p) => p.status !== "Completed" && p.status !== "Closed",
   );
   const f = x.fields;
-  if (editing && editable) return <Edit x={x} cancel={() => E(false)} />;
+  if (editing && editable)
+    return (
+      <Edit
+        x={x}
+        cancel={() => {
+          E(false);
+          if (startEdit) router.replace(urlFor(x));
+        }}
+      />
+    );
   const tabs = [
     "Overview",
     "Projects",
@@ -627,7 +836,7 @@ export function ProfileView({
   return (
     <div className="stack">
       <section className="profile-head">
-        <Cover n={x.cover} />
+        <Cover n={x.cover} image={f.coverImage} />
         <div className="profile-top">
           <Mark x={x} />
           <div className="flex-1">
@@ -657,7 +866,6 @@ export function ProfileView({
           {dept && <SaveItem kind="departments" target={x.id} />}
           {editable && (
             <Button
-              variant="outline"
               onClick={() => {
                 E(true);
                 window.scrollTo(0, 0);
@@ -707,6 +915,28 @@ export function ProfileView({
           ))}
         </div>
       </section>
+      {editable && (
+        <div className="profile-edit-shortcuts">
+          <strong>Manage your {dept ? "department" : "profile"}</strong>
+          <Button
+            variant="outline"
+            onClick={() => {
+              E(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <Pencil size={16} /> Edit information & photos
+          </Button>
+          <Button variant="outline" onClick={() => T("Experience")}>
+            <Plus size={16} /> Manage experience
+          </Button>
+          {dept && (
+            <Button variant="outline" onClick={() => T("Research")}>
+              Manage research
+            </Button>
+          )}
+        </div>
+      )}
       <div className="columns">
         <div>
           {tab === "Overview" && (
@@ -720,6 +950,8 @@ export function ProfileView({
                 "specialization",
                 "career",
                 "achievements",
+                "collaboration",
+                "interests",
               ].map((k) => (
                 <Fact key={k} name={labels[k]}>
                   {f[k]}
@@ -788,7 +1020,7 @@ export function ProfileView({
                 }
                 projects={all.filter((p) => p.status === "Completed")}
               />
-              {!industry && <Records x={x} />}
+              <Records x={x} />
             </>
           )}
           {dept && show("Faculty") && (
@@ -847,7 +1079,7 @@ export function ProfileView({
                 <Tags tags={x.skills} />
               </Fact>
             )}
-            {["languages", "hardware"].map(
+            {["languages", "hardware", "tools"].map(
               (k) =>
                 f[k] && (
                   <Fact key={k} name={labels[k]}>
@@ -867,6 +1099,10 @@ export function ProfileView({
               "education",
               "certifications",
               "contact",
+              "phone",
+              "address",
+              "office",
+              "size",
             ].map((k) => (
               <Fact key={k} name={labels[k]}>
                 {f[k]}

@@ -32,6 +32,7 @@ import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { Modal, Tags } from "./modal";
 import { Mark } from "./common";
+import { ProjectVideos } from "./project-videos";
 import { type Entry, demoNotice, uni } from "@/lib/data";
 
 const links = [
@@ -538,6 +539,7 @@ export default function Landing({ projects, departments }: ViewProps) {
           </div>
         </section>
         <Process />
+        <ProjectVideos />
         <Showcase
           projects={projects}
           departments={departments}

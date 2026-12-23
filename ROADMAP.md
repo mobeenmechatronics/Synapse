@@ -16,3 +16,4 @@ The founder demo ends at student assignment or an initial research discussion. M
 - Redesigned the public homepage with presentation-aligned navy/blue/turquoise styling, role-specific entry points and FAQ.
 - Added role-first demo sign-in, account-specific guidance and optional quick tours, clearer navigation and plain-language project form guidance.
 - Preserved existing data model, credentials, authorization checks and collaboration state transitions.
+- Added role-specific self-service profile actions, optional professional details, local photo and cover uploads, portfolio editing for all three account types, and a playable illustrated project-video carousel.
