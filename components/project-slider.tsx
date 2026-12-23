@@ -31,7 +31,6 @@ export function ProjectSlider() {
   const projects = d.projects.filter((p) => p.status !== "Draft");
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState<boolean | undefined>(undefined);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeMotion,
@@ -42,7 +41,7 @@ export function ProjectSlider() {
   const active = position % Math.max(count, 1);
   const project = projects[active];
   const autoplay = playing ?? !reducedMotion;
-  const rotating = autoplay && !hovered && !focused && count > 1;
+  const rotating = autoplay && !focused && count > 1;
 
   useEffect(() => {
     if (!rotating) return;
@@ -83,9 +82,7 @@ export function ProjectSlider() {
         <div
           className="project-slider"
           aria-roledescription="carousel"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocusCapture={() => setFocused(true)}
+          onFocusCapture={(e) => setFocused(e.target.matches(":focus-visible"))}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
           }}
